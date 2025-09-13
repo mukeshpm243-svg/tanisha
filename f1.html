@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delicious Cake Recipes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom properties for easy theme management */
+        :root {
+            --primary-color: #6a0578;
+            --secondary-color: #a333c8;
+            --background-color: #f3f4f6;
+            --card-background: #ffffff;
+            --text-color-dark: #374151;
+            --text-color-light: #4b5563;
+            --border-color: #e5e7eb;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            margin: 0;
+        }
+        
+        .recipe-card {
+            background-color: var(--card-background);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            max-width: 56rem; /* Equivalent to max-w-4xl */
+            width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+            opacity: 1;
+        }
+        
+        .recipe-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .recipe-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .recipe-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .recipe-intro {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 2rem; /* Spacing between image and text */
+        }
+        
+        @media (min-width: 768px) {
+            .recipe-intro {
+                flex-direction: row;
+            }
+        }
+        
+        .recipe-image-container {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        
+        @media (min-width: 768px) {
+            .recipe-image-container {
+                width: 50%;
+                margin-bottom: 0;
+            }
+        }
+        
+        .recipe-image {
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .recipe-description {
+            width: 100%;
+            color: var(--text-color-light);
+            line-height: 1.6;
+            font-size: 1.125rem;
+        }
+        
+        @media (min-width: 768px) {
+            .recipe-description {
+                width: 50%;
+            }
+        }
+        
+        .recipe-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .recipe-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .ingredient-list,
+        .instruction-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            line-height: 1.8;
+        }
+        
+        .ingredient-list li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+        
+        .ingredient-list li::before {
+            content: "•";
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            position: absolute;
+            left: 0;
+            top: -0.2rem;
+        }
+        
+        .instruction-list {
+            counter-reset: item;
+        }
+        
+        .instruction-list li {
+            padding-left: 2rem;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .instruction-list li::before {
+            content: counter(item) ".";
+            counter-increment: item;
+            font-weight: 700;
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+        }
+        
+        .recipe-footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        /* New button styles for recipe selection */
+        .recipe-selection {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .recipe-button {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--primary-color);
+            border-radius: 9999px; /* Pill shape */
+            font-weight: 500;
+            color: var(--primary-color);
+            background-color: transparent;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .recipe-button:hover,
+        .recipe-button.active {
+            background-color: var(--primary-color);
+            color: var(--card-background);
+        }
+
+        /* Fade animations used by JS */
+        .fade-out {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.36s ease, transform 0.36s ease;
+        }
+
+    </style>
+</head>
+<body class="body-background">
+
+    <main class="recipe-card">
+        <header class="recipe-header">
+            <h1 class="recipe-title">Cake Recipes</h1>
+            <div class="recipe-selection">
+                <button class="recipe-button active" data-recipe="vanilla">Vanilla Cake</button>
+                <button class="recipe-button" data-recipe="chocolate">Chocolate Cake</button>
+                <button class="recipe-button" data-recipe="lemon">Lemon Drizzle</button>
+            </div>
+        </header>
+        
+        <section class="recipe-intro">
+            <div class="recipe-image-container">
+                <!-- removed fixed width/height to make it responsive -->
+                <img id="recipe-image" src="https://placehold.co/600x400/D1C4E9/FFFFFF?text=Delicious+Cake" alt="Delicious cake" class="recipe-image">
+            </div>
+            <div class="recipe-description">
+                <p id="recipe-description-text">This simple vanilla cake recipe is perfect for any occasion. It's moist, fluffy, and incredibly easy to make. A great base for adding your favorite frosting and decorations!</p>
+            </div>
+        </section>
+
+        <section class="recipe-details">
+            <div class="ingredients-section">
+                <h2 class="section-title">Ingredients</h2>
+                <ul id="ingredient-list" class="ingredient-list">
+                    <li>2 cups all-purpose flour</li>
+                    <li>1 1/2 cups granulated sugar</li>
+                    <li>3 1/2 teaspoons baking powder</li>
+                    <li>1 teaspoon salt</li>
+                    <li>1 cup milk</li>
+                    <li>1/2 cup unsalted butter, softened</li>
+                    <li>2 teaspoons vanilla extract</li>
+                    <li>2 large eggs</li>
+                </ul>
+            </div>
+            
+            <div class="instructions-section">
+                <h2 class="section-title">Instructions</h2>
+                <ol id="instruction-list" class="instruction-list">
+                    <li>Preheat oven to 350°F (175°C). Grease and flour two 9-inch round cake pans.</li>
+                    <li>In a large bowl, whisk together the flour, sugar, baking powder, and salt.</li>
+                    <li>Add the softened butter, milk, and vanilla extract. Beat with a mixer on medium speed for 2 minutes.</li>
+                    <li>Add the eggs one at a time, beating well after each addition.</li>
+                    <li>Divide the batter evenly between the prepared cake pans.</li>
+                    <li>Bake for 30-35 minutes, or until a toothpick inserted into the center comes out clean.</li>
+                    <li>Let the cakes cool in the pans for 10 minutes before inverting onto a wire rack to cool completely.</li>
+                    <li>Once cool, frost and decorate as desired.</li>
+                </ol>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const recipes = {
+            vanilla: {
+                title: 'Classic Vanilla Cake Recipe',
+                image: 'https://tse4.mm.bing.net/th/id/OIP.9UAIKk_WoNjGlb0iYXiAGwHaLH?rs=1&pid=ImgDetMain&o=7&rm=3',
+                description: "This simple vanilla cake recipe is perfect for any occasion. It's moist, fluffy, and incredibly easy to make. A great base for adding your favorite frosting and decorations!",
+                ingredients: [
+                    '2 cups all-purpose flour',
+                    '1 1/2 cups granulated sugar',
+                    '3 1/2 teaspoons baking powder',
+                    '1 teaspoon salt',
+                    '1 cup milk',
+                    '1/2 cup unsalted butter, softened',
+                    '2 teaspoons vanilla extract',
+                    '2 large eggs'
+                ],
+                instructions: [
+                    'Preheat oven to 350°F (175°C). Grease and flour two 9-inch round cake pans.',
+                    'In a large bowl, whisk together the flour, sugar, baking powder, and salt.',
+                    'Add the softened butter, milk, and vanilla extract. Beat with a mixer on medium speed for 2 minutes.',
+                    'Add the eggs one at a time, beating well after each addition.',
+                    'Divide the batter evenly between the prepared cake pans.',
+                    'Bake for 30-35 minutes, or until a toothpick inserted into the center comes out clean.',
+                    'Let the cakes cool in the pans for 10 minutes before inverting onto a wire rack to cool completely.',
+                    'Once cool, frost and decorate as desired.'
+                ]
+            },
+            chocolate: {
+                title: 'Truffle Chocolate Cake',
+                image: 'https://tse3.mm.bing.net/th/id/OIP.FWxgwi8OMYatYc9Gzq9oJgHaLI?rs=1&pid=ImgDetMain&o=7&rm=3',
+                description: "A rich and moist chocolate cake that's perfect for chocolate lovers. This recipe uses cocoa powder to create a deep, chocolatey flavor that can't be beat.",
+                ingredients: [
+                    '1 3/4 cups all-purpose flour',
+                    '1 3/4 cups granulated sugar',
+                    '3/4 cup unsweetened cocoa powder',
+                    '1 1/2 teaspoons baking soda',
+                    '1 teaspoon baking powder',
+                    '1 teaspoon salt',
+                    '1 cup buttermilk',
+                    '1/2 cup vegetable oil',
+                    '2 large eggs',
+                    '2 teaspoons vanilla extract',
+                    '1 cup boiling water'
+                ],
+                instructions: [
+                    'Preheat oven to 350°F (175°C). Grease and flour two 9-inch round cake pans.',
+                    'In a large bowl, whisk together the flour, sugar, cocoa, baking soda, baking powder, and salt.',
+                    'Add the buttermilk, oil, eggs, and vanilla. Beat with a mixer on medium speed for 2 minutes.',
+                    'Carefully stir in the boiling water (the batter will be thin).',
+                    'Divide batter evenly between prepared pans.',
+                    'Bake for 30-35 minutes, or until a toothpick comes out clean.',
+                    'Let the cakes cool in the pans for 10 minutes before inverting onto a wire rack to cool completely.',
+                    'Frost with your favorite chocolate frosting.'
+                ]
+            },
+            lemon: {
+                title: 'Zesty Lemon Drizzle Cake',
+                image: 'https://tse4.mm.bing.net/th/id/OIP.L-zIoWuqjtlc_fKJtTJ9uwHaLH?rs=1&pid=ImgDetMain&o=7&rm=3',
+                description: "A refreshingly light and zesty cake with a tangy lemon drizzle. This is the perfect treat for a sunny day or an afternoon tea.",
+                ingredients: [
+                    '1 1/2 cups all-purpose flour',
+                    '1 1/2 teaspoons baking powder',
+                    '1/4 teaspoon salt',
+                    '1/2 cup unsalted butter, softened',
+                    '1 cup granulated sugar',
+                    '2 large eggs',
+                    '1/2 cup milk',
+                    '2 lemons, zested and juiced'
+                ],
+                instructions: [
+                    'Preheat oven to 350°F (175°C). Grease and flour a 9x5 inch loaf pan.',
+                    'In a medium bowl, whisk together the flour, baking powder, and salt.',
+                    'In a large bowl, cream together the softened butter and sugar until light and fluffy.',
+                    'Beat in the eggs one at a time, then mix in the lemon zest.',
+                    'Alternate adding the flour mixture and milk to the butter mixture, beginning and ending with the flour.',
+                    'Pour batter into the prepared pan and bake for 45-50 minutes, or until a toothpick comes out clean.',
+                    'While the cake is baking, prepare the drizzle by mixing the lemon juice and a few tablespoons of sugar.',
+                    'Once the cake is out of the oven, poke holes in it with a skewer and pour the drizzle over the hot cake. Let it cool completely.'
+                ]
+            }
+        };
+
+        // DOM elements
+        const recipeButtons = document.querySelectorAll('.recipe-button');
+        const recipeTitle = document.querySelector('.recipe-title');
+        const recipeImage = document.getElementById('recipe-image');
+        const recipeDescription = document.getElementById('recipe-description-text');
+        const ingredientList = document.getElementById('ingredient-list');
+        const instructionList = document.getElementById('instruction-list');
+        const mainCard = document.querySelector('.recipe-card');
+
+        // Function to update the UI with a new recipe
+        function updateRecipe(recipeName) {
+            const recipe = recipes[recipeName];
+            if (!recipe) return;
+
+            // Update recipe title and description
+            recipeTitle.textContent = recipe.title;
+            recipeDescription.textContent = recipe.description;
+            recipeImage.src = recipe.image;
+            // fixed: use template literal with backticks
+            recipeImage.alt = `A delicious ${recipeName} cake`;
+
+            // Update ingredients list
+            ingredientList.innerHTML = ''; // Clear existing list
+            recipe.ingredients.forEach(ingredient => {
+                const li = document.createElement('li');
+                li.textContent = ingredient;
+                ingredientList.appendChild(li);
+            });
+
+            // Update instructions list
+            instructionList.innerHTML = ''; // Clear existing list
+            recipe.instructions.forEach(instruction => {
+                const li = document.createElement('li');
+                li.textContent = instruction;
+                instructionList.appendChild(li);
+            });
+        }
+
+        // Add event listeners to buttons
+        recipeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const recipeType = button.dataset.recipe;
+
+                // skip if already active
+                if (button.classList.contains('active')) return;
+
+                // Remove 'active' class from all buttons and add to the clicked one
+                recipeButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                // Animate the content change by adding and removing a class
+                mainCard.classList.add('fade-out');
+                setTimeout(() => {
+                    updateRecipe(recipeType);
+                    mainCard.classList.remove('fade-out');
+                    mainCard.classList.add('fade-in');
+                    setTimeout(() => {
+                        mainCard.classList.remove('fade-in');
+                    }, 500); // Should match the CSS transition duration
+                }, 300); // Delay for the fade-out effect
+            });
+        });
+
+        // Ensure the initial recipe matches the active button on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const activeBtn = document.querySelector('.recipe-button.active');
+            const initial = activeBtn ? activeBtn.dataset.recipe : 'vanilla';
+            updateRecipe(initial);
+        });
+
+    </script>
+</body>
+</html>
